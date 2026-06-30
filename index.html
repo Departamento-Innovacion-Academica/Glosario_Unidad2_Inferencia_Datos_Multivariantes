@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Glosario · Estadística Multivariante</title>
+
+    <!-- Google Fonts - Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+    <style>
+        /* ===== RESET & BASE ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #56628d;
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* ===== ENCABEZADO ===== */
+        .header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .header h1 {
+            font-size: 3.2rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.02em;
+            text-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        }
+
+        .header h1 i {
+            margin-right: 0.8rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 300;
+            margin-top: 0.3rem;
+        }
+
+        .header .count {
+            display: inline-block;
+            margin-top: 0.8rem;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(8px);
+            padding: 0.4rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-weight: 300;
+        }
+
+        .header .count strong {
+            font-weight: 700;
+        }
+
+        /* ===== CONTENEDOR PRINCIPAL - ESTILO LIBRO ===== */
+        .glossary-wrapper {
+            max-width: 1200px;
+            width: 100%;
+            background: #faf8f5;
+            border-radius: 16px;
+            padding: 2.5rem 2.5rem 2rem;
+            box-shadow: 
+                0 20px 60px rgba(0, 0, 0, 0.25),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            position: relative;
+        }
+
+        /* Simular páginas de libro */
+        .glossary-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: -6px;
+            right: -6px;
+            bottom: -6px;
+            background: rgba(0, 0, 0, 0.03);
+            border-radius: 16px;
+            z-index: -1;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .glossary-wrapper::after {
+            content: '';
+            position: absolute;
+            top: 4px;
+            left: -3px;
+            right: -3px;
+            bottom: -3px;
+            background: rgba(0, 0, 0, 0.02);
+            border-radius: 16px;
+            z-index: -1;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+
+        /* ===== INDICE - LETRAS ===== */
+        .book-index {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            justify-content: center;
+            padding: 0.8rem 1rem;
+            margin-bottom: 2rem;
+            background: #ffffff;
+            border-radius: 12px;
+            border: 1px solid #e8e4de;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.03);
+        }
+
+        .index-letter {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #8a7e72;
+            padding: 0.2rem 0.9rem;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: transparent;
+            border: 1px solid transparent;
+        }
+
+        .index-letter:hover {
+            color: #031451;
+            background: rgba(3, 20, 81, 0.04);
+            transform: translateY(-2px);
+        }
+
+        .index-letter.active {
+            color: #ffffff;
+            background: #031451;
+            border-color: #031451;
+            box-shadow: 0 4px 12px rgba(3, 20, 81, 0.25);
+        }
+
+        .index-letter.active:hover {
+            background: #031451;
+            transform: translateY(-2px);
+        }
+
+        .index-letter.todos {
+            color: #56628d;
+            font-weight: 600;
+        }
+
+        .index-letter.todos.active {
+            color: #ffffff;
+            background: #56628d;
+            border-color: #56628d;
+        }
+
+        .index-letter.todos:hover {
+            background: rgba(86, 98, 141, 0.08);
+        }
+
+        .index-letter .letter-count {
+            font-size: 0.55rem;
+            font-weight: 400;
+            opacity: 0.5;
+            margin-left: 0.15rem;
+        }
+
+        .index-letter.active .letter-count {
+            opacity: 0.7;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* ===== CONTENIDO DEL LIBRO ===== */
+        .book-content {
+            min-height: 400px;
+        }
+
+        /* ===== SECCIÓN DE LETRA ===== */
+        .letter-section {
+            display: none;
+            animation: fadeInPage 0.4s ease forwards;
+        }
+
+        .letter-section.active {
+            display: block;
+        }
+
+        @keyframes fadeInPage {
+            0% {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .letter-section-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 2px solid #e8e4de;
+        }
+
+        .letter-section-header .letter-display {
+            font-size: 4.5rem;
+            font-weight: 800;
+            color: #031451;
+            line-height: 1;
+            opacity: 0.12;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .letter-section-header .letter-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #031451;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .letter-section-header .letter-count-badge {
+            margin-left: auto;
+            background: rgba(3, 20, 81, 0.06);
+            color: #031451;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        /* ===== TARJETAS DE TÉRMINOS - ESTILO LIBRO ===== */
+        .term-card {
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 1.2rem 1.8rem;
+            margin-bottom: 0.8rem;
+            border-left: 4px solid #031451;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .term-card::after {
+            content: '↗';
+            position: absolute;
+            right: 1.2rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 1.2rem;
+            color: #031451;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .term-card:hover::after {
+            opacity: 0.3;
+        }
+
+        .term-card:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 16px rgba(3, 20, 81, 0.1);
+            background: #fcfcfc;
+            border-left-color: #4a6cf7;
+        }
+
+        .term-card .term-icon {
+            width: 38px;
+            height: 38px;
+            min-width: 38px;
+            border-radius: 50%;
+            background: rgba(3, 20, 81, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 0.1rem;
+        }
+
+        .term-card .term-icon i {
+            font-size: 0.9rem;
+            color: #031451;
+        }
+
+        .term-card .term-body {
+            flex: 1;
+        }
+
+        .term-card .term-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #031451;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 0.15rem;
+        }
+
+        .term-card .term-definition {
+            font-size: 0.9rem;
+            font-weight: 400;
+            color: #3d3d3d;
+            line-height: 1.7;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .term-card .term-definition strong {
+            font-weight: 600;
+            color: #1e2a3a;
+        }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        .modal-content {
+            background: #faf8f5;
+            border-radius: 24px;
+            max-width: 720px;
+            width: 100%;
+            padding: 2.5rem 2.5rem 2rem;
+            box-shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.5);
+            position: relative;
+            animation: slideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        @keyframes slideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(40px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1.2rem;
+            background: rgba(0, 0, 0, 0.04);
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            font-size: 1.3rem;
+            color: #1e2a3a;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: rgba(0, 0, 0, 0.08);
+            transform: rotate(90deg);
+        }
+
+        .modal-letter {
+            font-size: 5rem;
+            font-weight: 800;
+            color: #031451;
+            opacity: 0.06;
+            line-height: 1;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: -1.5rem;
+            pointer-events: none;
+        }
+
+        .modal-term-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .modal-term-icon {
+            width: 52px;
+            height: 52px;
+            min-width: 52px;
+            border-radius: 50%;
+            background: rgba(3, 20, 81, 0.06);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-term-icon i {
+            font-size: 1.4rem;
+            color: #031451;
+        }
+
+        .modal-term-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #031451;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .modal-term-definition {
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: #2d3748;
+            line-height: 1.8;
+            font-family: 'Poppins', sans-serif;
+            padding: 1rem 0;
+            border-top: 1px solid #e8e4de;
+            border-bottom: 1px solid #e8e4de;
+            margin: 0.5rem 0 1rem;
+        }
+
+        .modal-term-definition strong {
+            font-weight: 600;
+            color: #1e2a3a;
+        }
+
+        .modal-footer-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: #8a7e72;
+            font-weight: 300;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .modal-footer-info .modal-letter-badge {
+            background: rgba(3, 20, 81, 0.05);
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            font-weight: 500;
+            color: #031451;
+        }
+
+        /* ===== SIN RESULTADOS ===== */
+        .no-results {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: #8a7e72;
+            font-weight: 300;
+            font-size: 1.1rem;
+        }
+
+        .no-results i {
+            font-size: 2.5rem;
+            opacity: 0.3;
+            margin-bottom: 0.8rem;
+            display: block;
+        }
+
+        /* ===== HEADER INFO ===== */
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-info .count {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(8px);
+            padding: 0.4rem 1.5rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-weight: 300;
+        }
+
+        .header-info .count strong {
+            font-weight: 700;
+        }
+
+        .header-info .legend {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 300;
+        }
+
+        .header-info .legend strong {
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            body {
+                padding: 1.5rem 1rem;
+            }
+
+            .header h1 {
+                font-size: 2.2rem;
+            }
+
+            .header-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+
+            .glossary-wrapper {
+                padding: 1.5rem 1.2rem;
+                border-radius: 12px;
+            }
+
+            .book-index {
+                gap: 0.3rem;
+                padding: 0.5rem 0.6rem;
+            }
+
+            .index-letter {
+                font-size: 0.85rem;
+                padding: 0.15rem 0.6rem;
+            }
+
+            .letter-section-header .letter-display {
+                font-size: 3rem;
+            }
+
+            .letter-section-header .letter-title {
+                font-size: 1.3rem;
+            }
+
+            .letter-section-header .letter-count-badge {
+                font-size: 0.65rem;
+                padding: 0.15rem 0.7rem;
+            }
+
+            .term-card {
+                padding: 1rem 1.2rem;
+                flex-wrap: wrap;
+            }
+
+            .term-card .term-title {
+                font-size: 0.95rem;
+            }
+
+            .term-card .term-definition {
+                font-size: 0.82rem;
+            }
+
+            .term-card .term-icon {
+                width: 32px;
+                height: 32px;
+                min-width: 32px;
+            }
+
+            .term-card .term-icon i {
+                font-size: 0.75rem;
+            }
+
+            .term-card::after {
+                display: none;
+            }
+
+            .modal-content {
+                padding: 1.8rem 1.5rem;
+                margin: 1rem;
+            }
+
+            .modal-term-title {
+                font-size: 1.4rem;
+            }
+
+            .modal-term-definition {
+                font-size: 0.95rem;
+            }
+
+            .modal-term-icon {
+                width: 42px;
+                height: 42px;
+                min-width: 42px;
+            }
+
+            .modal-term-icon i {
+                font-size: 1.1rem;
+            }
+
+            .header-info .legend {
+                font-size: 0.85rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .glossary-wrapper {
+                padding: 1rem 0.8rem;
+            }
+
+            .index-letter {
+                font-size: 0.7rem;
+                padding: 0.1rem 0.4rem;
+            }
+
+            .letter-section-header .letter-display {
+                font-size: 2.2rem;
+            }
+
+            .letter-section-header .letter-title {
+                font-size: 1.1rem;
+            }
+
+            .term-card {
+                padding: 0.8rem 0.8rem;
+            }
+
+            .term-card .term-title {
+                font-size: 0.85rem;
+            }
+
+            .term-card .term-definition {
+                font-size: 0.75rem;
+                line-height: 1.6;
+            }
+
+            .modal-content {
+                padding: 1.2rem 1rem;
+            }
+
+            .modal-term-title {
+                font-size: 1.2rem;
+            }
+
+            .modal-term-definition {
+                font-size: 0.85rem;
+            }
+
+            .modal-letter {
+                font-size: 3.5rem;
+            }
+
+            .header-info .legend {
+                font-size: 0.75rem;
+            }
+
+            .header-info .count {
+                font-size: 0.7rem;
+                padding: 0.3rem 1rem;
+            }
+        }
+
+        /* ===== SCROLLBAR ===== */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #56628d;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3d4768;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== ENCABEZADO ===== -->
+    <header class="header">
+        <div class="header-info">
+            <span class="count"><strong id="totalCount">13</strong> términos</span>
+            <span class="legend">Haga <strong>clic</strong> sobre el botón de las letras para ampliar la información.</span>
+        </div>
+    </header>
+
+    <!-- ===== GLOSARIO ESTILO LIBRO ===== -->
+    <div class="glossary-wrapper">
+
+        <!-- ===== ÍNDICE DE LETRAS ===== -->
+        <nav class="book-index" id="bookIndex">
+            <button class="index-letter todos active" data-letter="todos">
+                <i class="fas fa-th-list"></i> Todos
+                <span class="letter-count" id="countTodos">13</span>
+            </button>
+            <!-- Los botones de letras se generan dinámicamente -->
+        </nav>
+
+        <!-- ===== CONTENIDO DEL LIBRO ===== -->
+        <div class="book-content" id="bookContent">
+            <!-- Las secciones se generan dinámicamente -->
+        </div>
+
+    </div>
+
+    <!-- ===== MODAL ===== -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content" id="modalContent">
+            <button class="modal-close" id="modalCloseBtn" aria-label="Cerrar">
+                <i class="fas fa-times"></i>
+            </button>
+            <div id="modalBody">
+                <!-- Se llena dinámicamente desde JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  DATOS DEL GLOSARIO
+        // ============================================================
+        const glossaryData = [
+            { term: 'Contraste de hipótesis multivariado', definition: 'Procedimiento estadístico para evaluar afirmaciones sobre parámetros poblacionales cuando se analizan varias variables al mismo tiempo.', icon: 'fa-flask' },
+            { term: 'Distancia de Mahalanobis', definition: 'Medida de distancia entre un punto y el centro de los datos que tiene en cuenta la correlación entre variables.', icon: 'fa-ruler' },
+            { term: 'Distribución de Wishart', definition: 'Distribución de probabilidad asociada a matrices de covarianza muestrales provenientes de poblaciones normales multivariantes.', icon: 'fa-chart-pie' },
+            { term: 'Distribución normal multivariante', definition: 'Modelo probabilístico que describe el comportamiento conjunto de variables continuas mediante un vector de medias y una matriz de covarianzas.', icon: 'fa-bell' },
+            { term: 'Estimador', definition: 'Función de los datos muestrales utilizada para aproximar un parámetro poblacional.', icon: 'fa-calculator' },
+            { term: 'Insesgadez', definition: 'Propiedad de un estimador cuyo valor esperado coincide con el parámetro que se desea estimar.', icon: 'fa-balance-scale' },
+            { term: 'Lambda de Wilks', definition: 'Estadístico utilizado en análisis de varianza multivariado para evaluar diferencias entre grupos en un contexto multivariado.', icon: 'fa-sigma' },
+            { term: 'Matriz de covarianzas', definition: 'Matriz que contiene las varianzas en la diagonal y las covarianzas fuera de ella, describiendo la variabilidad conjunta de las variables.', icon: 'fa-table' },
+            { term: 'Máxima verosimilitud', definition: 'Método de estimación que selecciona los valores de los parámetros que maximizan la probabilidad de observar los datos.', icon: 'fa-chart-line' },
+            { term: 'Media multivariada (vector de medias)', definition: 'Vector que contiene las medias de cada variable y representa el centro de los datos en el espacio multivariado.', icon: 'fa-bullseye' },
+            { term: 'Región de confianza multivariada', definition: 'Conjunto de valores plausibles para un parámetro vectorial, generalmente representado como un elipsoide.', icon: 'fa-circle' },
+            { term: 'Test de Hotelling (T²)', definition: 'Generalización multivariada de la prueba t de Student para contrastar hipótesis sobre vectores de medias.', icon: 'fa-vial' },
+            { term: 'Vector aleatorio', definition: 'Conjunto de variables aleatorias consideradas de manera conjunta como una sola entidad.', icon: 'fa-vector-square' }
+        ];
+
+        // ============================================================
+        //  FUNCIONES AUXILIARES
+        // ============================================================
+        function getUniqueLetters(data) {
+            const letters = new Set();
+            data.forEach(item => {
+                const firstLetter = item.term.charAt(0).toUpperCase();
+                letters.add(firstLetter);
+            });
+            return Array.from(letters).sort();
+        }
+
+        function getTermsByLetter(data, letter) {
+            return data.filter(item => item.term.charAt(0).toUpperCase() === letter);
+        }
+
+        function getLetterCount(data, letter) {
+            return getTermsByLetter(data, letter).length;
+        }
+
+        // ============================================================
+        //  FUNCIÓN PARA GENERAR EL ÍNDICE
+        // ============================================================
+        function generateIndex(data) {
+            const indexContainer = document.getElementById('bookIndex');
+            const letters = getUniqueLetters(data);
+            const total = data.length;
+
+            const todosBtn = indexContainer.querySelector('.index-letter.todos');
+            document.getElementById('countTodos').textContent = total;
+            indexContainer.innerHTML = '';
+            indexContainer.appendChild(todosBtn);
+
+            letters.forEach(letter => {
+                const count = getLetterCount(data, letter);
+                const btn = document.createElement('button');
+                btn.className = 'index-letter';
+                btn.dataset.letter = letter;
+                btn.innerHTML = `${letter} <span class="letter-count">${count}</span>`;
+                indexContainer.appendChild(btn);
+            });
+        }
+
+        // ============================================================
+        //  FUNCIÓN PARA GENERAR EL CONTENIDO
+        // ============================================================
+        function generateContent(data) {
+            const container = document.getElementById('bookContent');
+            const letters = getUniqueLetters(data);
+            container.innerHTML = '';
+
+            // Sección "Todos"
+            const allSection = document.createElement('div');
+            allSection.className = 'letter-section active';
+            allSection.dataset.letter = 'todos';
+
+            let allHtml = `
+                <div class="letter-section-header">                   
+                    <span class="letter-title">Todos los términos</span>                    
+                    <span class="letter-count-badge">Haga clic sobre las pestañas para ampliar la información</span>
+                </div>
+            `;
+
+            data.forEach(item => {
+                allHtml += createTermCardHTML(item);
+            });
+
+            allSection.innerHTML = allHtml;
+            container.appendChild(allSection);
+
+            // Secciones por letra
+            letters.forEach(letter => {
+                const terms = getTermsByLetter(data, letter);
+                const section = document.createElement('div');
+                section.className = 'letter-section';
+                section.dataset.letter = letter;
+
+                let html = `
+                    <div class="letter-section-header">
+                        <span class="letter-display">${letter}</span>
+                        <span class="letter-title">Términos con <strong>${letter}</strong></span>
+                        <span class="letter-count-badge">${terms.length} términos</span>
+                    </div>
+                `;
+
+                terms.forEach(item => {
+                    html += createTermCardHTML(item);
+                });
+
+                section.innerHTML = html;
+                container.appendChild(section);
+            });
+        }
+
+        // ============================================================
+        //  FUNCIÓN PARA CREAR HTML DE UNA TARJETA
+        // ============================================================
+        function createTermCardHTML(item) {
+            return `
+                <div class="term-card" data-term="${item.term}" data-definition="${item.definition.replace(/"/g, '&quot;')}" data-icon="${item.icon}" data-letter="${item.term.charAt(0).toUpperCase()}">
+                    <div class="term-icon"><i class="fas ${item.icon}"></i></div>
+                    <div class="term-body">
+                        <div class="term-title">${item.term}</div>
+                        <div class="term-definition">${item.definition}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================================
+        //  FUNCIÓN PARA ABRIR MODAL
+        // ============================================================
+        function openModal(term, definition, icon, letter) {
+            const overlay = document.getElementById('modalOverlay');
+            const body = document.getElementById('modalBody');
+
+            body.innerHTML = `
+                <div class="modal-letter">${letter}</div>
+                <div class="modal-term-header">
+                    <div class="modal-term-icon"><i class="fas ${icon}"></i></div>
+                    <span class="modal-term-title">${term}</span>
+                </div>
+                <div class="modal-term-definition">${definition}</div>
+                <div class="modal-footer-info">
+                    <span><i class="fas fa-book-open"></i>  · Presione la X para salir</span>
+                    <span class="modal-letter-badge">${letter}</span>
+                </div>
+            `;
+
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // ============================================================
+        //  FUNCIÓN PARA CERRAR MODAL
+        // ============================================================
+        function closeModal() {
+            const overlay = document.getElementById('modalOverlay');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // ============================================================
+        //  FUNCIÓN PARA FILTRAR POR LETRA
+        // ============================================================
+        function filterByLetter(letter) {
+            const sections = document.querySelectorAll('.letter-section');
+            
+            sections.forEach(section => {
+                if (letter === 'todos' || section.dataset.letter === letter) {
+                    section.classList.add('active');
+                } else {
+                    section.classList.remove('active');
+                }
+            });
+
+            document.querySelectorAll('.index-letter').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.letter === letter) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        // ============================================================
+        //  INICIALIZAR
+        // ============================================================
+        document.addEventListener('DOMContentLoaded', () => {
+            // Generar índice y contenido
+            generateIndex(glossaryData);
+            generateContent(glossaryData);
+
+            // Actualizar contador total
+            document.getElementById('totalCount').textContent = glossaryData.length;
+
+            // Eventos de los botones del índice
+            document.querySelectorAll('.index-letter').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const letter = this.dataset.letter;
+                    filterByLetter(letter);
+                });
+            });
+
+            // Eventos de las tarjetas - abrir modal
+            document.querySelectorAll('.term-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const term = this.dataset.term;
+                    const definition = this.dataset.definition;
+                    const icon = this.dataset.icon;
+                    const letter = this.dataset.letter;
+                    openModal(term, definition, icon, letter);
+                });
+            });
+
+            // Eventos del modal
+            document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+            document.getElementById('modalOverlay').addEventListener('click', (e) => {
+                if (e.target === e.currentTarget) closeModal();
+            });
+
+            // Cerrar con tecla ESC
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') closeModal();
+            });
+
+            console.log('✅ Glosario estilo libro con modal cargado correctamente.');
+            console.log(`📚 ${glossaryData.length} términos organizados por letra.`);
+            
+            const letters = getUniqueLetters(glossaryData);
+            console.log(`🔤 Letras disponibles: ${letters.join(', ')}`);
+            console.log('🖱️ Haz clic en cualquier término para verlo en modal.');
+        });
+    </script>
+
+</body>
+</html>
